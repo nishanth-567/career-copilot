@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Copilot - Settings</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; font-size: 13px; line-height: 1.5; }
+    .container { max-width: 720px; margin: 0 auto; padding: 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid #1e293b; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: #00d9a5; }
+    .logo svg { width: 32px; height: 32px; }
+    .back-btn { background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .back-btn:hover { color: #e2e8f0; background: #1e293b; border-radius: 8px; }
+    
+    .section { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .section-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; color: #e2e8f0; display: flex; align-items: center; gap: 10px; }
+    .section-title svg { width: 20px; height: 20px; color: #00d9a5; }
+    
+    .form-group { margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-label { display: block; font-size: 12px; font-weight: 500; color: #94a3b8; margin-bottom: 6px; }
+    .form-input, .form-textarea, .form-select { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 13px; font-family: inherit; transition: all 0.2s; }
+    .form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: #00d9a5; box-shadow: 0 0 0 3px rgba(0, 217, 165, 0.1); }
+    .form-textarea { min-height: 100px; resize: vertical; }
+    .form-hint { font-size: 11px; color: #64748b; margin-top: 6px; }
+    
+    .checkbox-group { display: flex; flex-direction: column; gap: 12px; }
+    .checkbox-label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; color: #e2e8f0; }
+    .checkbox-label input { width: 18px; height: 18px; accent-color: #00d9a5; cursor: pointer; }
+    .checkbox-label span { font-size: 13px; color: #e2e8f0; }
+    .checkbox-hint { font-size: 11px; color: #64748b; margin-left: 28px; }
+    
+    .skills-editor { margin-top: 16px; }
+    .skills-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .skills-input-row input { flex: 1; }
+    .skills-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag { background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; font-size: 11px; color: #94a3b8; display: inline-flex; align-items: center; gap: 4px; }
+    .skill-tag.primary { background: rgba(0, 217, 165, 0.1); border-color: #00d9a5; color: #00d9a5; }
+    .skill-tag .remove { cursor: pointer; opacity: 0.5; }
+    .skill-tag .remove:hover { opacity: 1; }
+    
+    .btn { padding: 12px 24px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: linear-gradient(135deg, #00d9a5, #00b894); color: #0f172a; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 217, 165, 0.3); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-secondary { background: #1e293b; color: #00d9a5; border: 1px solid #334155; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-ghost { background: transparent; color: #94a3b8; }
+    .btn-ghost:hover { color: #e2e8f0; background: #1e293b; }
+    
+    .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 24px; border-top: 1px solid #334155; }
+    
+    .divider { height: 1px; background: #1e293b; margin: 24px 0; }
+    
+    .alert { padding: 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
+    .alert-warning { background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; color: #f59e0b; }
+    .alert-info { background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; color: #3b82f6; }
+    .alert-success { background: rgba(5, 150, 105, 0.1); border: 1px solid #059669; color: #059669; }
+    
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 14px 24px; border-radius: 8px; font-size: 13px; font-weight: 500; z-index: 10000; animation: slideIn 0.3s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .toast.success { background: #059669; color: white; }
+    .toast.error { background: #dc2626; color: white; }
+    .toast.warning { background: #d97706; color: white; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+    
+    .tag-input { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tag-input input { flex: 1; }
+    
+    .skills-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-chip { background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 6px 12px; font-size: 12px; color: #94a3b8; display: inline-flex; align-items: center; gap: 6px; }
+    .skill-chip.primary { background: rgba(0, 217, 165, 0.1); border-color: #00d9a5; color: #00d9a5; }
+    .skill-chip .remove { cursor: pointer; opacity: 0.5; font-size: 14px; line-height: 1; padding: 2px; }
+    .skill-chip .remove:hover { opacity: 1; }
+    
+    .resume-upload { border: 2px dashed #334155; border-radius: 12px; padding: 32px; text-align: center; transition: all 0.2s; cursor: pointer; }
+    .resume-upload:hover, .resume-upload.drag-over { border-color: #00d9a5; background: rgba(0, 217, 165, 0.05); }
+    .resume-upload.drag-over { transform: scale(1.01); }
+    .resume-upload input { display: none; }
+    .resume-upload svg { width: 48px; height: 48px; color: #64748b; margin-bottom: 12px; }
+    .resume-upload p { font-size: 14px; color: #94a3b8; margin-bottom: 4px; }
+    .resume-upload small { color: #64748b; }
+    .resume-upload.has-file { border-color: #00d9a5; background: rgba(0, 217, 165, 0.05); }
+    .resume-upload.has-file p { color: #00d9a5; }
+    .resume-upload.has-file svg { color: #00d9a5; }
+    .resume-upload.has-file small { color: #64748b; }
+    
+    .field-row { display: flex; gap: 12px; align-items: flex-end; }
+    .field-row .form-group { flex: 1; }
+    
+    .resume-preview { margin-top: 16px; padding: 16px; background: #0f172a; border-radius: 8px; border: 1px solid #334155; }
+    .resume-preview h4 { font-size: 12px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .resume-preview p { font-size: 13px; color: #e2e8f0; margin-bottom: 4px; }
+    .resume-preview .file-size { font-size: 11px; color: #64748b; }
+    .resume-preview .btn-ghost { padding: 6px 12px; font-size: 12px; }
+    .hidden { display: none !important; }
+    .security-gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .security-card { width: min(100%, 520px); padding: 28px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+    .security-card h1 { font-size: 20px; margin-bottom: 10px; }
+    .security-card p { color: #94a3b8; margin-bottom: 16px; }
+    .security-card .form-group { margin-bottom: 16px; }
+    .security-card .btn { width: 100%; }
+  </style>
+</head>
+<body>
+  <section id="profileGate" class="security-gate">
+    <div class="security-card">
+      <h1 id="gateTitle">Unlock local profile</h1>
+      <p id="gateDescription">Your encrypted profile stays on this device. After unlocking, it remains available to Career Copilot for this browser session; the passphrase is never saved. If upgrading from an earlier build, use a new passphrase of at least 12 characters to migrate the old local profile.</p>
+      <div id="unlockFields">
+        <div class="form-group">
+          <label class="form-label" for="existingPassphrase">Passphrase</label>
+          <input type="password" id="existingPassphrase" class="form-input" autocomplete="current-password">
+        </div>
+        <button type="button" class="btn btn-primary" id="unlockButton">Unlock profile</button>
+      </div>
+      <div id="importFields" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="profileFile">Import Python profile YAML</label>
+          <input type="file" id="profileFile" class="form-input" accept=".yaml,.yml">
+          <div class="form-hint">Read locally in this browser; the file is not uploaded.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newPassphrase">Create passphrase</label>
+          <input type="password" id="newPassphrase" class="form-input" autocomplete="new-password" minlength="12">
+          <div class="form-hint">Use at least 12 characters. You will need it after each browser restart.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassphrase">Confirm passphrase</label>
+          <input type="password" id="confirmPassphrase" class="form-input" autocomplete="new-password">
+        </div>
+        <button type="button" class="btn btn-primary" id="importButton">Import and encrypt locally</button>
+      </div>
+      <p id="gateError" class="hidden" role="alert" style="color:#fca5a5;margin-top:16px;margin-bottom:0"></p>
+    </div>
+  </section>
+  <div class="container hidden" id="profileEditor">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="32" height="32">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        Career Copilot Settings
+      </div>
+      <button class="back-btn" id="closeOptionsBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Close
+      </button>
+    </header>
+    
+    <main class="container">
+      <!-- Profile Section -->
+      <section class="section">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Personal Information
+        </h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fullName">Full Name</label>
+            <input type="text" id="fullName" class="form-input" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" id="email" class="form-input" placeholder="john@example.com">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone</label>
+            <input type="tel" id="phone" class="form-input" placeholder="+1 (555) 123-4567">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="linkedin">LinkedIn URL</label>
+            <input type="url" id="linkedin" class="form-input" placeholder="https://linkedin.com/in/yourname">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="github">GitHub URL</label>
+            <input type="url" id="github" class="form-input" placeholder="https://github.com/yourname">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="portfolio">Portfolio URL</label>
+            <input type="url" id="portfolio" class="form-input" placeholder="https://yourportfolio.dev">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="city">City</label>
+            <input type="text" id="city" class="form-input" placeholder="San Francisco">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="state">State/Province</label>
+            <input type="text" id="state" class="form-input" placeholder="CA">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="country">Country</label>
+            <input type="text" id="country" class="form-input" placeholder="United States">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="postalCode">Postal Code</label>
+            <input type="text" id="postalCode" class="form-input" placeholder="94102">
+          </div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 16px; color: #e2e8f0;">Education</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="institution">Institution</label>
+            <input type="text" id="institution" class="form-input" placeholder="University Name">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="degree">Degree</label>
+            <input type="text" id="degree" class="form-input" placeholder="B.Tech, M.S., Ph.D.">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fieldOfStudy">Field of Study</label>
+            <input type="text" id="fieldOfStudy" class="form-input" placeholder="Computer Science">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="graduationYear">Graduation Year</label>
+            <input type="number" id="graduationYear" class="form-input" min="2020" max="2030" step="1">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cgpa">CGPA/GPA</label>
+            <input type="number" id="cgpa" class="form-input" min="0" max="10" step="0.01" placeholder="7.5">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="graduationMonth">Graduation Month</label>
+            <select id="graduationMonth" class="form-select">
+              <option value="">Select month</option>
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 16px; color: #e2e8f0;">Work Experience</h3>
+        <div id="experienceList"></div>
+        <button type="button" class="btn btn-secondary" id="addExperienceBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Experience
+        </button>
+        
+        <div class="divider"></div>
+        
+        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 16px; color: #e2e8f0;">Projects</h3>
+        <div id="projectsList"></div>
+        <button type="button" class="btn btn-secondary" id="addProjectBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Project
+        </button>
+      </section>
+      
+      <!-- Skills Section -->
+      <section class="section">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Skills
+        </h2>
+        
+        <div class="form-group">
+          <label class="form-label">Technical Skills</label>
+          <div class="tag-input">
+            <input type="text" id="techSkillInput" class="form-input" placeholder="Add skill (e.g., Python, React, AWS)">
+            <button type="button" class="btn btn-secondary" id="addTechSkillBtn">Add</button>
+          </div>
+          <div class="skills-list" id="techSkillsList"></div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Tools & Technologies</label>
+          <div class="tag-input">
+            <input type="text" id="toolSkillInput" class="form-input" placeholder="Add tool (e.g., Docker, Kubernetes, Git)">
+            <button type="button" class="btn btn-secondary" id="addToolSkillBtn">Add</button>
+          </div>
+          <div class="skills-list" id="toolSkillsList"></div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Languages</label>
+          <div class="tag-input">
+            <input type="text" id="languageInput" class="form-input" placeholder="Add language (e.g., English, Spanish)">
+            <button type="button" class="btn btn-secondary" id="addLanguageBtn">Add</button>
+          </div>
+          <div class="skills-list" id="languagesList"></div>
+        </div>
+      </section>
+      
+      <!-- Preferences Section -->
+      <section class="section">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Preferences
+        </h2>
+        <div class="form-group">
+          <label class="form-label" for="targetRoles">Target roles</label>
+          <input type="text" id="targetRoles" class="form-input" placeholder="Software Engineer, Product Designer">
+          <div class="form-hint">Comma-separated roles from your local profile.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="targetLocations">Target locations</label>
+          <input type="text" id="targetLocations" class="form-input" placeholder="Remote, Toronto">
+          <div class="form-hint">Stored as preferences; not treated as your home address.</div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="salaryMin">Min Salary</label>
+            <input type="number" id="salaryMin" class="form-input" placeholder="100000">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="salaryMax">Max Salary</label>
+            <input type="number" id="salaryMax" class="form-input" placeholder="200000">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="salaryCurrency">Currency</label>
+            <select id="salaryCurrency" class="form-select">
+              <option value="USD">USD ($)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="noticePeriod">Notice Period (days)</label>
+            <input type="number" id="noticePeriod" class="form-input" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="availabilityDate">Availability date</label>
+          <input type="date" id="availabilityDate" class="form-input">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="visaStatus">Visa Status</label>
+            <select id="visaStatus" class="form-select">
+              <option value="">Not specified</option>
+              <option value="citizen">Citizen</option>
+              <option value="green_card">Green Card</option>
+              <option value="h1b">H-1B</option>
+              <option value="opt">OPT</option>
+              <option value="needs_sponsorship">Needs Sponsorship</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="remotePreference">Remote Preference</label>
+            <select id="remotePreference" class="form-select">
+              <option value="any">Any</option>
+              <option value="remote">Remote Only</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="onsite">On-site</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="willingToRelocate" checked>
+            <span>Willing to relocate</span>
+          </label>
+        </div>
+      </section>
+      
+      <section class="section">
+        <h2 class="section-title">Resume library</h2>
+        <div class="form-group">
+          <label class="form-label" for="resumeFile">Saved resume</label>
+          <input type="file" id="resumeFile" class="form-input" accept=".pdf,.doc,.docx">
+          <div class="form-hint">PDF, DOC, or DOCX; maximum 4 MiB (available browser storage may impose a lower effective limit). The file is encrypted on this device using your profile passphrase.</div>
+        </div>
+        <div class="resume-preview">
+          <p id="resumeName">No resume saved</p>
+          <p class="file-size" id="resumeDetails">Choose a PDF, DOC, or DOCX file (maximum 4 MiB).</p>
+          <button type="button" class="btn btn-ghost hidden" id="removeResumeBtn">Remove saved resume</button>
+        </div>
+        <p class="form-hint">On a supported application, select <strong>Attach saved resume</strong> to place it in the site's resume field. This is always a separate user action; the extension never submits. If an ATS blocks programmatic attachment or the field is ambiguous, use the site's upload control and its native file picker.</p>
+      </section>
+      
+      <section class="section">
+        <h2 class="section-title">Saved screening answers</h2>
+        <div class="form-group">
+          <label class="form-label" for="canonicalAnswers">Exact question and answer pairs (JSON)</label>
+          <textarea id="canonicalAnswers" class="form-textarea" spellcheck="false" placeholder='{"Are you authorized to work in the United States?":"Yes"}'></textarea>
+          <div class="form-hint">Only exact question text and saved answers may be filled. Unknown questions, sensitive disclosures, consent, and attestations stay blank.</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Resume selection</h2>
+        <p>Your resume is stored locally in encrypted form. The filename, type, and size are kept as local metadata; resume contents are never sent to a cloud, API, or model service. The browser sends the file to the ATS only after you explicitly choose to attach it and later submit the application yourself.</p>
+      </section>
+
+      <!-- Actions -->
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear All</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">Save Profile</button>
+      </div>
+    </main>
+    <div id="toastContainer"></div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

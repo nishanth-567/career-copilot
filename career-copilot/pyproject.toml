@@ -1,0 +1,160 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "career-copilot"
+version = "0.1.0"
+description = "Personal job-application system with verified claims and measured Truth Guard"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Career Copilot contributors"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # Core
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.3,<3",
+    "pyyaml>=6.0,<7",
+    "python-dotenv>=1.0,<2",
+    # LLM & Embeddings
+    "openai>=1.30,<2",
+    "anthropic>=0.30,<1",
+    "google-generativeai>=0.8,<1",
+    "sentence-transformers>=3.0,<4",
+    "torch>=2.3,<3",  # Required by sentence-transformers
+    # GitHub API
+    "httpx>=0.27,<1",
+    "githubkit>=0.14,<1",
+    # Browser Automation
+    "playwright>=1.40,<2",
+    # Database
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.12,<2",
+    # CLI
+    "typer>=0.12,<1",
+    "rich>=13.7,<14",
+    # Utilities
+    "python-dateutil>=2.9,<3",
+    "python-slugify>=8.0,<9",
+    "tenacity>=8.2,<9",
+    "structlog>=24.1,<25",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2,<9",
+    "pytest-asyncio>=0.23,<1",
+    "pytest-cov>=5.0,<6",
+    "pytest-mock>=3.12,<4",
+    "ruff>=0.5,<1",
+    "mypy>=1.10,<2",
+    "types-python-dateutil>=2.9,<3",
+    "types-pyyaml>=6.0,<7",
+    "pre-commit>=3.7,<4",
+]
+eval = [
+    "pandas>=2.2,<3",
+    "numpy>=1.26,<2",
+    "scikit-learn>=1.5,<2",
+    "matplotlib>=3.8,<4",
+    "seaborn>=0.13,<1",
+]
+
+[project.entry-points.console_scripts]
+career-copilot = "career_copilot.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["career_copilot*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "W", "C90", "PL", "TRY", "TID", "ARG", "PTH", "PD", "ERA", "SIM", "RET"]
+extend-select = ["PTH", "ERA", "PD", "PL", "TRY", "TID", "ARG"]
+ignore = ["TRY003", "PD011"]
+fixable = ["ALL"]
+unfixable = ["TID252", "PTH118", "PTH119", "PTH120", "PTH123"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = true
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+show_error_codes = true
+pretty = true
+namespace_packages = true
+explicit_package_bases = true
+enable_error_code = ["ignore-without-code"]
+exclude = [
+    "tests/",
+    "data/",
+    "scripts/",
+    ".venv/",
+    "build/",
+    "dist/",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--strict-config",
+    "--tb=short",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "eval: Evaluation tests (require labeled data)",
+    "live: Live tests (require API keys and network)",
+    "slow: Slow tests",
+]
+
+[tool.coverage.run]
+source = ["src/career_copilot"]
+omit = [
+    "*/tests/*",
+    "*/conftest.py",
+    "*/__init__.py",
+]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.pre-commit-hooks]
+# See .pre-commit-config.yaml for actual hooks

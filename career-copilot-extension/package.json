@@ -1,0 +1,21 @@
+{
+  "name": "career-copilot-extension",
+  "version": "1.0.0",
+  "description": "Career Copilot - Auto-fill job applications with verified profile",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc && node scripts/build.mjs",
+    "dev": "tsc -w",
+    "lint": "eslint src/shared src/popup src/background src/content/entry.ts --ext .ts",
+    "test": "npm run build && node --test",
+    "package": "npm run build && powershell -NoProfile -Command \"Compress-Archive -Path dist\\* -DestinationPath career-copilot-extension.zip -Force\""
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.258",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "js-yaml": "^4.3.3"
+  }
+}

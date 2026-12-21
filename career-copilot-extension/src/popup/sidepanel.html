@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Copilot - Side Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; width: 380px; height: 100vh; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; }
+    header { padding: 16px; border-bottom: 1px solid #1e293b; background: #0f172a; display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: #00d9a5; }
+    .logo svg { width: 24px; height: 24px; }
+    .close-btn { background: transparent; border: none; color: #64748b; cursor: pointer; padding: 4px; border-radius: 6px; }
+    .close-btn:hover { color: #e2e8f0; background: #1e293b; }
+    
+    main { flex: 1; overflow-y: auto; padding: 16px; }
+    
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 12px; font-weight: 600; }
+    
+    .job-info { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .job-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .job-company { color: #94a3b8; font-size: 13px; margin-bottom: 4px; }
+    .job-meta { display: flex; gap: 16px; font-size: 11px; color: #64748b; }
+    .job-meta span { display: flex; align-items: center; gap: 4px; }
+    
+    .btn { width: 100%; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: linear-gradient(135deg, #00d9a5, #00b894); color: #0f172a; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 217, 165, 0.3); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-secondary { background: #1e293b; color: #00d9a5; border: 1px solid #334155; }
+    .btn-secondary:hover { background: #334155; }
+    
+    .field-group { margin-bottom: 16px; }
+    .field-label { font-size: 11px; color: #64748b; margin-bottom: 6px; font-weight: 500; }
+    .field-input, .field-textarea, .field-select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 13px; font-family: inherit; }
+    .field-input:focus, .field-textarea:focus, .field-select:focus { outline: none; border-color: #00d9a5; box-shadow: 0 0 0 3px rgba(0, 217, 165, 0.1); }
+    .field-textarea { min-height: 80px; resize: vertical; }
+    
+    .skills-section { margin-top: 16px; }
+    .skills-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .skill-tag { background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; font-size: 11px; color: #94a3b8; display: inline-flex; align-items: center; gap: 4px; }
+    .skill-tag.primary { background: rgba(0, 217, 165, 0.1); border-color: #00d9a5; color: #00d9a5; }
+    .skill-tag .remove { cursor: pointer; opacity: 0.5; }
+    .skill-tag .remove:hover { opacity: 1; }
+    
+    .divider { height: 1px; background: #1e293b; margin: 16px 0; }
+    
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; }
+    
+    .empty-state { text-align: center; padding: 32px 16px; color: #64748b; }
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-state h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #94a3b8; }
+    .empty-state p { font-size: 12px; color: #64748b; }
+    
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; font-size: 12px; font-weight: 500; z-index: 10000; animation: slideUp 0.3s ease; }
+    .toast.success { background: #059669; color: white; }
+    .toast.error { background: #dc2626; color: white; }
+    .toast.warning { background: #d97706; color: white; }
+    @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    
+    .hidden { display: none !important; }
+    .spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      Career Copilot
+    </div>
+    <button class="close-btn" id="closeBtn" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </header>
+  
+  <main>
+    <div id="noProfileSection" class="section hidden">
+      <div class="empty-state">
+        <h3>Profile locked or not imported</h3>
+        <p>Open Settings to import your local profile or unlock it with your passphrase.</p>
+        <button class="btn btn-primary" id="openSettingsBtn" style="margin-top: 12px;">Open Settings</button>
+      </div>
+    </div>
+
+    <div id="noJobSection" class="section hidden">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 3h-5v5h5M3 7v10"/></svg>
+        <h3>No Job Detected</h3>
+        <p>Navigate to a job application page to auto-fill</p>
+      </div>
+    </div>
+    
+    <div id="jobSection" class="section hidden">
+      <h2 class="section-title">Detected Job</h2>
+      <div class="job-info">
+        <div class="job-title" id="detectedTitle"></div>
+        <div class="job-company" id="detectedCompany"></div>
+        <div class="job-meta">
+          <span id="detectedLocation"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <span id="locationText"></span></span>
+          <span id="detectedType"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg> <span id="typeText"></span></span>
+        </div>
+      </div>
+    </div>
+    
+    <div id="fillSection" class="section hidden">
+      <h2 class="section-title">Your Profile</h2>
+      <div id="profileSummary" class="job-info">
+        <div class="job-title" id="profileName">Loading...</div>
+        <div style="color: #94a3b8; font-size: 12px;" id="profileRole"></div>
+      </div>
+      <button class="btn btn-primary" id="fillBtn" style="margin-top: 12px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v2"/><path d="M9 14l-4 4h14"/></svg>
+        Fill visible step
+      </button>
+      <p style="font-size: 11px; color: #64748b; margin-top: 8px; text-align: center;">Review each field before submitting</p>
+    </div>
+    
+    <div id="profileSection" class="section hidden">
+      <h2 class="section-title">Your Profile</h2>
+      <button class="btn btn-secondary" id="editProfileBtn" style="width: 100%; margin-bottom: 12px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5a2.121 2.121 0 0 1 3 3z"/></svg>
+        Edit Profile
+      </button>
+      <div class="divider"></div>
+      <div class="job-info" id="profilePreview">
+        <div class="job-title" id="spName"></div>
+        <div style="color: #94a3b8; font-size: 12px;" id="spRole"></div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 8px;" id="spSkills"></div>
+      </div>
+    </div>
+  </main>
+  
+  <div id="toastContainer"></div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

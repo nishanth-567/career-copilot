@@ -1,0 +1,36 @@
+# Secrets, verified personal profile, and local application data
+**/.env
+**/.env.*
+!**/.env.example
+**/profile.yaml
+**/data/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/screenshots/
+**/run_logs/
+**/*.log
+**/resume/
+**/resumes/
+**/*.pdf
+**/*.doc
+**/*.docx
+**/*.rtf
+
+# Local tooling, generated files, caches, and duplicate legacy copy
+**/.venv/
+**/venv/
+**/node_modules/
+**/dist/
+**/build/
+**/*.egg-info/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/.coverage
+**/coverage/
+**/career-copilot-extension.zip
+/0-career-copilot-extension/
+/Career Copilot Complete Project Doc.txt
+/0-career-copilot-extension.zip

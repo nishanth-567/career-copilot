@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Career Copilot - Auto Apply",
+  "version": "1.0.0",
+  "description": "Fill visible application fields on Greenhouse, Lever, and Ashby. Never submits.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "sidePanel",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://boards.greenhouse.io/*",
+    "https://job-boards.greenhouse.io/*",
+    "https://jobs.lever.co/*",
+    "https://jobs.ashbyhq.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://boards.greenhouse.io/*",
+        "https://job-boards.greenhouse.io/*"
+      ],
+      "js": ["shared/challenge-detection.js", "content/entry.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://jobs.lever.co/*"
+      ],
+      "js": ["shared/challenge-detection.js", "content/entry.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://jobs.ashbyhq.com/*"
+      ],
+      "js": ["shared/challenge-detection.js", "content/entry.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "side_panel": {
+    "default_path": "popup/sidepanel.html"
+  },
+  "action": {
+    "default_title": "Career Copilot - Auto Apply",
+    "default_popup": "popup/popup.html"
+  },
+  "options_ui": {
+    "page": "popup/options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "public/icon-16.png",
+    "48": "public/icon-48.png",
+    "128": "public/icon-128.png"
+  }
+}

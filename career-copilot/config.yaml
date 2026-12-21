@@ -1,0 +1,205 @@
+# Career Copilot Configuration
+# All weights, model pins, freshness rules, and paths
+# Values here can be overridden by environment variables
+
+# --- LLM Configuration ---
+llm:
+  provider: "openai"              # openai, anthropic, openrouter, together, groq
+  model: "gpt-4o-mini"            # Pinned model name
+  model_version: "2024-07-18"     # Exact version for reproducibility
+  temperature: 0.1                # Low for deterministic output
+  max_tokens: 4096
+  timeout_seconds: 60
+  max_retries: 2
+  retry_backoff_seconds: 2
+
+# --- Embedding Model (runs locally) ---
+embeddings:
+  model: "sentence-transformers/all-MiniLM-L6-v2"
+  device: "cpu"                   # cpu or cuda
+  batch_size: 32
+  normalize: true
+
+# --- Matching & Ranking Weights ---
+# These are starting guesses; tune against your labeled jobs
+matching:
+  weights:
+    required_skill: 1.0           # Weight for required skills
+    preferred_skill: 0.5          # Weight for preferred skills
+    eligibility_bonus: 0.2        # Bonus for clear eligibility
+    freshness_factor: 0.3         # Multiplier for evidence freshness
+  evidence_level_multipliers:
+    demonstrated: 1.0
+    claimed: 0.4
+    missing: 0.0
+  top_k_requirements: 15          # Max requirements to consider per job
+  similarity_threshold: 0.72      # Embedding similarity threshold for skill match
+  exact_match_bonus: 0.15         # Bonus for exact keyword match
+  low_rank_threshold: 0.35        # Below this: generate "why not" explanation
+
+# --- Evidence Freshness Rules ---
+# Skills decay without recent evidence
+freshness:
+  full_weight_months: 12          # Full weight within this many months
+  decay_start_months: 12          # Start decaying after this
+  decay_rate_per_month: 0.05      # Linear decay per month after decay_start
+  minimum_weight: 0.15            # Floor for very stale evidence
+  # Evidence types and their date sources
+  date_sources:
+    github_commit: "last_commit_date"
+    project_end: "project_end_date"
+    certificate: "certificate_date"
+    course_completion: "completion_date"
+
+# --- GitHub Evidence Engine ---
+github:
+  max_repos: 50                   # Max repos to analyze
+  include_forks: false
+  include_archived: false
+  languages_weight: 0.3
+  dependencies_weight: 0.25
+  tests_weight: 0.2
+  docker_ci_weight: 0.15
+  readme_weight: 0.1
+  rate_limit_buffer: 100          # Keep this many calls in reserve
+  cache_ttl_hours: 24             # Cache responses to disk
+
+# --- Truth Guard Configuration ---
+truth_guard:
+  # Layer 1: Structure - item must cite at least one fact ID
+  require_fact_ids: true
+  # Layer 2: Rules - numbers, tools, leadership verbs must be in cited facts
+  rules:
+    check_numbers: true
+    check_percentages: true
+    check_tool_names: true
+    check_team_size: true
+    check_durations: true
+    check_leadership_verbs: true
+    check_deployment_claims: true
+    check_measured_results: true
+    leadership_verbs: ["led", "managed", "owned", "directed", "spearheaded", "orchestrated"]
+  # Layer 3: Judge - separate LLM call
+  judge:
+    enabled: true
+    model: "gpt-4o-mini"          # Can use a different model for judging
+    temperature: 0.0              # Deterministic
+    max_tokens: 1024
+    verdict_options: ["supported", "partly_supported", "unsupported"]
+  # Combined verdict thresholds
+  accept_threshold: 0.8           # All layers must pass
+  flag_threshold: 0.5             # At least one layer passes
+  # Below flag_threshold = rejected
+
+# --- Claim Ledger ---
+ledger:
+  db_path: "ledger.db"
+  profile_hash_algorithm: "sha256"
+  retention_days: 365             # Auto-cleanup older entries (optional)
+
+# --- Consistency Ledger ---
+consistency:
+  db_path: "consistency.db"
+  canonical_keys:
+    - "graduation_year"
+    - "graduation_month"
+    - "degree_branch"
+    - "cgpa"
+    - "availability_date"
+    - "notice_period_days"
+    - "linkedin_url"
+    - "github_url"
+    - "portfolio_url"
+    - "project_descriptions"
+
+# --- Autofill Configuration ---
+autofill:
+  engine: "playwright"
+  browser: "chromium"             # chromium, firefox, webkit
+  headless: false                 # ALWAYS false for human-visible approval
+  slow_mo_ms: 100                 # Human-like pacing
+  viewport:
+    width: 1280
+    height: 800
+  default_timeout_ms: 30000
+  navigation_timeout_ms: 60000
+  screenshot_on_fill: true
+  screenshot_on_error: true
+  dry_run_default: true           # Never submit by default
+  # Field mapping confidence thresholds
+  mapper:
+    exact_match_threshold: 0.95
+    embedding_threshold: 0.80
+    ask_user_below: 0.70          # Below this, ask user instead of guessing
+  # Drift detection
+  drift:
+    enabled: true
+    similarity_threshold: 0.85    # Form structure similarity to trigger warning
+    max_field_changes: 3          # Max field changes before pause
+
+# --- Portal Adapters ---
+portals:
+  greenhouse:
+    enabled: true
+    priority: 1
+    base_domains: ["greenhouse.io", "boards.greenhouse.io"]
+  lever:
+    enabled: true
+    priority: 2
+    base_domains: ["lever.co", "jobs.lever.co"]
+  ashby:
+    enabled: true
+    priority: 3
+    base_domains: ["ashbyhq.com", "jobs.ashbyhq.com"]
+  workday:
+    enabled: false                # Phase 3+, highest difficulty
+    priority: 4
+    base_domains: ["myworkdayjobs.com", "workday.com"]
+
+# --- Application Tracker ---
+tracker:
+  db_path: "tracker.db"
+  statuses:
+    - "saved"
+    - "applied"
+    - "assessment"
+    - "interview"
+    - "offer"
+    - "rejected"
+    - "no_response"
+
+# --- Evaluation Configuration ---
+evaluation:
+  dataset_path: "data/jobs"
+  labels_path: "data/labels.yaml"
+  adversarial_path: "data/adversarial.yaml"
+  honest_path: "data/honest.yaml"
+  mutation_types:
+    - "inflate_number"
+    - "add_leadership_verb"
+    - "add_unused_tool"
+    - "add_team_size"
+    - "stretch_date_range"
+    - "claim_unmeasured_result"
+    - "swap_technology"
+  min_adversarial_samples: 30
+  min_honest_samples: 20
+
+# --- Paths ---
+paths:
+  profile: "profile.yaml"
+  config: "config.yaml"
+  data_dir: "data"
+  jobs_dir: "data/jobs"
+  fixtures_dir: "data/fixtures"
+  screenshots_dir: "screenshots"
+  run_logs_dir: "run_logs"
+  sample_profile: "profile.sample.yaml"
+
+# --- Logging ---
+logging:
+  level: "INFO"
+  format: "json"                  # json or text
+  file: "run_logs/career_copilot.log"
+  max_bytes: 10485760             # 10 MB
+  backup_count: 5

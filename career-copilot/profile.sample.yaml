@@ -1,0 +1,20 @@
+# TEMPLATE ONLY: replace every placeholder and add only facts you can verify.
+# Never use this template as evidence about yourself or commit your completed profile.yaml.
+
+facts: []
+skills: []
+target_roles: []
+target_locations: []
+
+# Required placeholders: replace these with verified education details.
+graduation_year: 2028
+graduation_month: 5
+degree_branch: "REPLACE_WITH_YOUR_BRANCH"
+cgpa: null
+notice_period_days: 0
+availability_date: null
+
+# Add your own links only if you want them used for autofill.
+linkedin_url: null
+github_url: null
+portfolio_url: null
