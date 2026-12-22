@@ -324,7 +324,7 @@ Submit. Workday compatibility, field accuracy, and unassisted completion remain 
 
 - **Not a startup**: Single-user, local-only, no hosting
 - **No auto-submit**: You click Submit
-- **No CAPTCHA bypass**: Tool stops and hands control to you
+- **No CAPTCHA bypass**: Tool fills ordinary fields, then waits for you to solve it and submit
 - **No LinkedIn/Naukri/Internshala**: Terms restrict automation
 - **Small or missing dataset**: the current labels do not support training or personalized metrics
 - **Truth Guard**: Reduces false statements; does not guarantee correctness. You are accountable for what you submit.

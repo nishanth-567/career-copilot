@@ -158,7 +158,7 @@ class AshbyAdapter(BaseAdapter):
         try:
             # Ashby may need click first for some fields
             await element.click()
-            await page.wait_for_timeout(100)
+            await element.page.wait_for_timeout(100)
 
             if field_type == "select":
                 await element.select_option(value)

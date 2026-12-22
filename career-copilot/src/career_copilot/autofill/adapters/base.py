@@ -11,6 +11,13 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from playwright.async_api import Page
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+
+# Visible controls that show an application form is actually there.
+_FORM_CONTROLS = (
+    'input[type="text"]:visible, input[type="email"]:visible, input[type="tel"]:visible, '
+    'input:not([type]):visible, textarea:visible'
+)
 
 
 @dataclass
@@ -140,8 +147,12 @@ async def detect_application_challenge(page: Page) -> str | None:
         'iframe[src*="captcha" i], iframe[title*="captcha" i], '
         '[class*="captcha" i], [id*="captcha" i], [data-sitekey]'
     )
+    # A widget beside a usable form only guards submission; hand off when it blocks the form.
     if await page.locator(challenge_selectors).count():
-        return "CAPTCHA detected; continue manually. Career Copilot did not interact with it."
+        try:
+            await page.wait_for_selector(_FORM_CONTROLS, timeout=5000)
+        except PlaywrightTimeoutError:
+            return "CAPTCHA blocks the form; solve it yourself. Career Copilot did not interact with it."
 
     password_present = await page.locator('input[type="password"]').count()
     application_form_present = await page.locator(

@@ -14,7 +14,7 @@ from .adapters.base import FormField
 _MANUAL_REVIEW_FIELD = re.compile(
     r"\b(?:"
     r"attest(?:ation)?|certif(?:y|ication)|consent|declare|i agree|"
-    r"captcha|human verification|work authorization|authorized to work|"
+    r"captcha|g-recaptcha-response|h-captcha-response|cf-turnstile-response|human verification|work authorization|authorized to work|"
     r"visa status|citizenship|nationality|sponsorship|salary|compensation|"
     r"gender|race|ethnicity|caste|religion|disability|veteran|pronouns|"
     r"date of birth|birth date|social security|ssn"

@@ -22,12 +22,12 @@ class GreenhouseAdapter(BaseAdapter):
         await page.wait_for_selector("form, iframe", timeout=10000)
 
         # Check for iframe
-        iframes = page.locator("iframe").all()
+        iframes = await page.locator("iframe").all()
         for iframe in iframes:
             src = await iframe.get_attribute("src")
             if src and "greenhouse.io" in src:
                 # Switch to iframe context
-                frame = await iframe.content_frame()
+                frame = await (await iframe.element_handle()).content_frame()
                 if frame:
                     fields.extend(await self._extract_greenhouse_fields(frame))
                 break
@@ -111,11 +111,11 @@ class GreenhouseAdapter(BaseAdapter):
 
         # Check for iframe
         target = page
-        iframes = page.locator("iframe").all()
+        iframes = await page.locator("iframe").all()
         for iframe in iframes:
             src = await iframe.get_attribute("src")
             if src and "greenhouse.io" in src:
-                frame = await iframe.content_frame()
+                frame = await (await iframe.element_handle()).content_frame()
                 if frame:
                     target = frame
                     break
