@@ -2,10 +2,15 @@
 Pytest configuration and fixtures.
 """
 
-import pytest
-from pathlib import Path
-import tempfile
+import re
 import shutil
+import tempfile
+import zlib
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
 
 
 @pytest.fixture
@@ -105,6 +110,42 @@ def mock_llm_response():
             }
         }]
     }
+
+
+class _FakeEmbedder:
+    """Deterministic word-overlap vectors, so tests need no model download."""
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def encode(self, texts, **kwargs):
+        vectors = np.zeros((len(texts), 256))
+        for row, text in enumerate(texts):
+            for word in re.findall(r"[a-z0-9]+", text.lower()):
+                vectors[row, zlib.crc32(word.encode()) % 256] += 1
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        return (vectors / np.where(norms == 0, 1, norms)).astype(np.float32)
+
+
+class _FakeLLM:
+    """A judge that always agrees, so tests exercise the structure and rule layers."""
+
+    def get_model_info(self):
+        return {"model": "fake", "model_version": "test"}
+
+    def chat_completion(self, **kwargs):
+        reply = SimpleNamespace(content='{"verdict": "supported", "reasoning": "stand-in"}')
+        return SimpleNamespace(choices=[SimpleNamespace(message=reply)])
+
+
+@pytest.fixture(autouse=True)
+def offline_models(request, monkeypatch):
+    """Replace the embedding model and LLM, except in tests marked `live`."""
+    if request.node.get_closest_marker("live"):
+        return
+    monkeypatch.setattr("career_copilot.match.SentenceTransformer", _FakeEmbedder)
+    monkeypatch.setattr("career_copilot.autofill.mapper.SentenceTransformer", _FakeEmbedder)
+    monkeypatch.setattr("career_copilot.guard.get_llm_client", _FakeLLM)
 
 
 # Async fixture support

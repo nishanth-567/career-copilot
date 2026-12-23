@@ -17,7 +17,10 @@ _MANUAL_REVIEW_FIELD = re.compile(
     r"captcha|g-recaptcha-response|h-captcha-response|cf-turnstile-response|human verification|work authorization|authorized to work|"
     r"visa status|citizenship|nationality|sponsorship|salary|compensation|"
     r"gender|race|ethnicity|caste|religion|disability|veteran|pronouns|"
-    r"date of birth|birth date|social security|ssn"
+    r"date of birth|birth date|social security|ssn|"
+    # Another person's details, or a name part the profile does not hold.
+    r"emergency|referr(?:al|er|ed)|references?|referee|recruiter|manager|parent|guardian|"
+    r"middle name"
     r")\b",
     re.IGNORECASE,
 )
@@ -144,6 +147,16 @@ class FieldMapper:
                 (option for option in field.options if str(option).strip().lower() == str(value).strip().lower()),
                 None,
             )
+
+        # A field labelled only "Name" asks for the full name.
+        if re.sub(r"[^a-z]", "", label) == "name" and profile_data.get("full_name"):
+            return {
+                "value": profile_data["full_name"],
+                "confidence": self.config.autofill.mapper.exact_match_threshold,
+                "source": "exact_rule",
+                "profile_key": "full_name",
+                "fact_ids": [],
+            }
 
         # 1. Try exact rules
         for rule_key, profile_key in self.exact_rules.items():

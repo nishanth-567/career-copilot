@@ -104,6 +104,18 @@ def _profile_to_autofill_data(profile) -> dict[str, str]:
         data["cgpa"] = str(profile.cgpa)
     if profile.availability_date:
         data["availability_date"] = profile.availability_date
+    personal = profile.personal
+    full_name = personal.full_name or " ".join(
+        part for part in (personal.first_name, personal.last_name) if part
+    )
+    contact = {
+        "first_name": personal.first_name,
+        "last_name": personal.last_name,
+        "full_name": full_name,
+        "email": personal.email,
+        "phone": personal.phone,
+    }
+    data.update({key: value for key, value in contact.items() if value})
     for key in ("linkedin_url", "github_url", "portfolio_url"):
         value = getattr(profile, key)
         if value:

@@ -1,6 +1,13 @@
 # TEMPLATE ONLY: replace every placeholder and add only facts you can verify.
 # Never use this template as evidence about yourself or commit your completed profile.yaml.
 
+# Contact details used to fill application forms. Replace every placeholder.
+personal:
+  first_name: null
+  last_name: null
+  email: null
+  phone: null
+
 facts: []
 skills: []
 target_roles: []

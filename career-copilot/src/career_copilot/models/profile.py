@@ -8,7 +8,7 @@ Every fact has a stable ID (e.g., proj.example.01) for traceability.
 from datetime import date
 from enum import Enum
 from typing import Annotated, Any, Literal
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.types import StringConstraints
 
 
@@ -158,9 +158,22 @@ class SkillEvidence(BaseModel):
     freshness_weight: float = Field(default=1.0, ge=0.0, le=1.0)
 
 
+class PersonalInfo(BaseModel):
+    """Contact details, used only to fill application forms."""
+
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
+    first_name: str | None = None
+    last_name: str | None = None
+    full_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+
+
 class Profile(BaseModel):
     """Complete user profile - the single source of truth."""
 
+    personal: PersonalInfo = Field(default_factory=PersonalInfo)
     facts: list[Fact] = Field(default_factory=list)
     skills: list[str] = Field(default_factory=list, description="Canonical skill names you claim")
     target_roles: list[str] = Field(

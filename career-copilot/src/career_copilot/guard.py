@@ -263,7 +263,7 @@ Respond with JSON:
             unsupported = result.get("unsupported_phrase")
 
             # Prefer existing unsupported phrase from rules layer
-            if existing_unsupported and verdict != GuardVerdict.PASSED:
+            if existing_unsupported:
                 unsupported = existing_unsupported
 
             return verdict, reasoning, unsupported
