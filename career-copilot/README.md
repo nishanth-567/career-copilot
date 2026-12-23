@@ -310,7 +310,7 @@ pre-commit run --all-files
 |-------|-------|
 | Python core | Profile validation, job parsing, eligibility, evidence/matching, tailoring, Truth Guard, SQLite ledger/tracker, gap analysis, defense pack, and evaluation scaffolding are implemented. |
 | Official-source discovery | Reads one user-supplied HTTPS RSS/Atom/JSON feed only; it does not crawl postings or discover feeds automatically. |
-| Autofill | Greenhouse, Lever, and Ashby adapters are fixture-oriented; Workday is best-effort for the visible step only. No portal has been live-validated here. |
+| Autofill | Greenhouse, Lever, and Ashby adapters are fixture-oriented; Workday is best-effort for the visible step only. On 2026-12-23 the browser extension filled one live form each on Greenhouse, Lever and Ashby, with nothing submitted; field coverage and accuracy were not measured. The Python adapters have not been live-tested. |
 | Interview and outcomes | CLI commands build an interview plan, check mock answers against explicitly cited facts, and summarize tracker outcomes. |
 | Evaluation | The checked-in labels are insufficient for training or meaningful personalized metrics; generated test metrics are synthetic mechanics checks only. |
 

@@ -14,6 +14,20 @@ from .config import get_config
 from .models import GuardResult, GuardLayer, GuardVerdict, Fact, LedgerEntry
 from .llm_client import get_llm_client
 
+_NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:%|[km]\b)?", re.IGNORECASE)
+# A broader claim that a more specific tool in the facts supports.
+_TOOL_ALIASES = {"sql": ("postgresql", "mysql")}
+
+
+def _mentions(phrase: str, text: str) -> bool:
+    """Whole-word match, so "led" is not found inside "handled"."""
+    return re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", text, re.IGNORECASE) is not None
+
+
+def _numbers(text: str) -> set[str]:
+    """Numbers with their suffix, so "10" differs from "100" and "10k"."""
+    return {n.lower() for n in _NUMBER.findall(re.sub(r"(?<=\d),(?=\d{3})", "", text))}
+
 
 class TruthGuard:
     """Three-layer Truth Guard verification."""
@@ -96,25 +110,21 @@ class TruthGuard:
         rules_config = self.config.truth_guard.rules
         cited_facts_text = " ".join(self.fact_lookup[fid].text for fid in fact_ids if fid in self.fact_lookup)
 
-        # Check numbers
-        if rules_config.check_numbers:
-            numbers_in_item = re.findall(r'\b\d+(?:\.\d+)?(?:%|k|K|m|M)?\b', item_text)
-            for num in numbers_in_item:
-                if num not in cited_facts_text:
-                    return GuardVerdict.FAILED, f"Number '{num}' not in cited facts"
-
-        # Check percentages
-        if rules_config.check_percentages:
-            percentages = re.findall(r'\b\d+(?:\.\d+)?%\b', item_text)
-            for pct in percentages:
-                if pct not in cited_facts_text:
-                    return GuardVerdict.FAILED, f"Percentage '{pct}' not in cited facts"
+        # Check numbers and percentages
+        if rules_config.check_numbers or rules_config.check_percentages:
+            unsupported = _numbers(item_text) - _numbers(cited_facts_text)
+            if not rules_config.check_numbers:
+                unsupported = {n for n in unsupported if n.endswith("%")}
+            if unsupported:
+                num = sorted(unsupported)[0]
+                return GuardVerdict.FAILED, f"Number '{num}' not in cited facts"
 
         # Check tool names (from a known list)
         if rules_config.check_tool_names:
             tools_in_item = self._extract_tools(item_text)
             for tool in tools_in_item:
-                if tool.lower() not in cited_facts_text.lower():
+                names = (tool, *_TOOL_ALIASES.get(tool, ()))
+                if not any(_mentions(name, cited_facts_text) for name in names):
                     return GuardVerdict.FAILED, f"Tool '{tool}' not in cited facts"
 
         # Check team size
@@ -128,7 +138,7 @@ class TruthGuard:
             for pattern in team_patterns:
                 matches = re.findall(pattern, item_text, re.IGNORECASE)
                 for match in matches:
-                    if match.lower() not in cited_facts_text.lower():
+                    if not _mentions(match, cited_facts_text):
                         return GuardVerdict.FAILED, f"Team size claim '{match}' not in cited facts"
 
         # Check durations
@@ -142,14 +152,14 @@ class TruthGuard:
             for pattern in duration_patterns:
                 matches = re.findall(pattern, item_text, re.IGNORECASE)
                 for match in matches:
-                    if match.lower() not in cited_facts_text.lower():
+                    if not _mentions(match, cited_facts_text):
                         return GuardVerdict.FAILED, f"Duration '{match}' not in cited facts"
 
         # Check leadership verbs
         if rules_config.check_leadership_verbs:
             for verb in rules_config.leadership_verbs:
                 if re.search(rf'\b{verb}\b', item_text, re.IGNORECASE):
-                    if verb.lower() not in cited_facts_text.lower():
+                    if not _mentions(verb, cited_facts_text):
                         return GuardVerdict.FAILED, f"Leadership verb '{verb}' not in cited facts"
 
         # Check deployment claims
@@ -157,7 +167,7 @@ class TruthGuard:
             deploy_keywords = ["deployed", "launched", "released", "shipped", "in production", "live"]
             for kw in deploy_keywords:
                 if re.search(rf'\b{kw}\b', item_text, re.IGNORECASE):
-                    if kw.lower() not in cited_facts_text.lower():
+                    if not _mentions(kw, cited_facts_text):
                         return GuardVerdict.FAILED, f"Deployment claim '{kw}' not in cited facts"
 
         # Check measured results
@@ -167,7 +177,7 @@ class TruthGuard:
                 if re.search(rf'\b{kw}\b', item_text, re.IGNORECASE):
                     # Check if there's a number nearby
                     if re.search(rf'{kw}.*\d+|\d+.*{kw}', item_text, re.IGNORECASE):
-                        if kw.lower() not in cited_facts_text.lower():
+                        if not _mentions(kw, cited_facts_text):
                             return GuardVerdict.FAILED, f"Measured result claim '{kw}' not in cited facts"
 
         return GuardVerdict.PASSED, None

@@ -24,5 +24,7 @@ It never submits an application or bypasses a CAPTCHA.
    CAPTCHA/login challenges, and final submission.
 
 The Workday Python adapter is best-effort and handles only the currently visible step; the
-extension does not support Workday. No live ATS smoke test or personalized quality metric is
-claimed. Check each portal's current terms and verify field accuracy yourself before real use.
+extension does not support Workday. On 2026-12-23 the extension filled one live application form
+each on Greenhouse, Lever, and Ashby, with nothing submitted. This is a smoke test, not a measure of
+field coverage or accuracy; the Python adapters have not been live-tested, and no personalized
+quality metric is claimed. Check each portal's current terms and verify field accuracy yourself before real use.
