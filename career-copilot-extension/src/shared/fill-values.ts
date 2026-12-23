@@ -36,6 +36,9 @@ const PROFILE_FIELDS: Array<{ label: string; value: (profile: Profile) => string
   { label: "availability date", value: (p) => p.preferences.availabilityDate || "" },
 ];
 
+// Another person's details, or a name part the profile does not hold.
+const NOT_OWN_DETAILS = /\b(?:emergency|referr(?:al|er|ed)|references?|referee|recruiter|manager|parent|guardian|middle name)\b/i;
+
 function normalize(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -50,6 +53,7 @@ export function resolveFillValues(profile: Profile, fields: FillField[]): Record
 
   for (const field of fields) {
     if (isConsentOrAttestation(field.label) || isConsentOrAttestation(field.question)) continue;
+    if (NOT_OWN_DETAILS.test(`${field.label} ${field.question}`)) continue;
     let value: string | undefined;
     if (field.kind === "checkbox") {
       const answer = exactScreeningAnswer(profile.canonicalAnswers || {}, field.question);
@@ -59,8 +63,11 @@ export function resolveFillValues(profile: Profile, fields: FillField[]): Record
       value = answer && exactOption(answer, field.options);
     } else {
       const normalizedLabel = normalize(field.label);
+      // A field labelled only "Name" asks for the full name.
+      const nameOnly = normalize(field.question).replace(/[^a-z]/g, "") === "name";
       const profileField = PROFILE_FIELDS.find((candidate) =>
-        !usedProfileFields.has(candidate.label) && normalizedLabel.includes(candidate.label)
+        !usedProfileFields.has(candidate.label) &&
+        (nameOnly ? candidate.label === "full name" : normalizedLabel.includes(candidate.label))
       );
       if (profileField) {
         const profileValue = profileField.value(profile).trim();

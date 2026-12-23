@@ -87,6 +87,7 @@ class SidePanelController {
     
     // Update profile preview
     if (this.profile) {
+      document.getElementById("profileName")!.textContent = this.profile.personal?.fullName || "Your Name";
       document.getElementById("spName")!.textContent = this.profile.personal?.fullName || "Your Name";
       document.getElementById("spRole")!.textContent = this.profile.experience[0]?.title || "Career profile";
       const skills = [...(this.profile.skills?.technical || []).slice(0, 5)].join(", ");
@@ -104,6 +105,7 @@ class SidePanelController {
     const noJobSection = document.getElementById("noJobSection");
     
     if (this.profile) {
+      document.getElementById("profileName")!.textContent = this.profile.personal?.fullName || "Your Name";
       document.getElementById("spName")!.textContent = this.profile.personal?.fullName || "Your Name";
       document.getElementById("spRole")!.textContent = this.profile.experience[0]?.title || "Career profile";
       const skills = [...(this.profile.skills?.technical || []).slice(0, 5)].join(", ");

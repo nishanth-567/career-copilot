@@ -37,3 +37,19 @@ test("requires exact available options for selects and radio answers", () => {
     { id: "schedule", kind: "radio", label: "", question: "What is your preferred schedule?", options: ["Full-time", "Part-time"] },
   ]), { country: "Canada" });
 });
+
+test("fills a field labelled only Name and leaves other people's details blank", () => {
+  const profile = structuredClone(DEFAULT_PROFILE);
+  profile.personal.fullName = "Synthetic User";
+  profile.personal.email = "synthetic@example.test";
+  const fields = [
+    { id: "ref", kind: "text", label: "referrer email", question: "Referrer email" },
+    { id: "name", kind: "text", label: "name* type here... systemfield name", question: "Name*" },
+    { id: "email", kind: "text", label: "email* systemfield email", question: "Email*" },
+  ];
+
+  assert.deepEqual(resolveFillValues(profile, fields), {
+    name: "Synthetic User",
+    email: "synthetic@example.test",
+  });
+});

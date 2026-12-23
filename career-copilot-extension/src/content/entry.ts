@@ -65,12 +65,19 @@ function setValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectEl
   return element.value === value || (element instanceof HTMLSelectElement && element.value !== "");
 }
 
-function findApplicationForm(): HTMLFormElement | null {
+function findApplicationForm(): HTMLElement | null {
   const forms = Array.from(document.querySelectorAll<HTMLFormElement>("form"));
   return forms.find((form) => isVisible(form) && (
     /apply|application/i.test(`${form.id} ${form.className} ${form.getAttribute("data-testid") || ""} ${form.getAttribute("data-automation-id") || ""} ${form.getAttribute("data-test") || ""}`) ||
     (form.querySelector("input[type='email']") && form.querySelector("input[type='file']"))
-  )) || null;
+  )) || findAshbyApplication();
+}
+
+// Ashby lays out its application page without a <form> element.
+function findAshbyApplication(): HTMLElement | null {
+  if (location.hostname !== "jobs.ashbyhq.com" || !/\/application\/?$/.test(location.pathname)) return null;
+  const email = document.querySelector<HTMLInputElement>("input[type='email']");
+  return email && isVisible(email) && document.querySelector("input[type='file']") ? document.body : null;
 }
 
 type VisibleControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -96,7 +103,7 @@ const CAPTCHA_REGION_SELECTOR = [
   "[data-sitekey]",
 ].join(", ");
 
-function assessChallenge(form: HTMLFormElement | null): ChallengeAssessment {
+function assessChallenge(form: HTMLElement | null): ChallengeAssessment {
   const captchaPresent = document.querySelector(PROVIDER_FRAME_SELECTOR) !== null ||
     document.querySelector(CAPTCHA_REGION_SELECTOR) !== null ||
     document.querySelector('script[src*="captcha" i], script[src*="recaptcha" i]') !== null;
@@ -141,7 +148,7 @@ function isCaptchaControl(control: VisibleControl): boolean {
   });
 }
 
-function describeVisibleFields(form: HTMLFormElement): FieldDescription[] {
+function describeVisibleFields(form: HTMLElement): FieldDescription[] {
   const descriptions: FieldDescription[] = [];
   const controls = Array.from(form.querySelectorAll<VisibleControl>(
     "input:not([type]), input[type='text'], input[type='email'], input[type='tel'], input[type='url'], textarea, select, input[type='radio'], input[type='checkbox']",
@@ -440,6 +447,15 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
 
 chrome.runtime.sendMessage({ type: "GET_STATUS" }, (response) => {
   if (chrome.runtime.lastError) return;
-  if (response?.hasProfile) showFillBanner(Boolean(response.hasResume));
+  if (!response?.hasProfile) return;
+  const hasResume = Boolean(response.hasResume);
+  showFillBanner(hasResume);
+  if (location.hostname !== "jobs.ashbyhq.com" || document.getElementById("cc-fill-banner")) return;
+  // Ashby renders the application after page load or a tab switch.
+  const observer = new MutationObserver(() => {
+    showFillBanner(hasResume);
+    if (document.getElementById("cc-fill-banner")) observer.disconnect();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
 });
 
